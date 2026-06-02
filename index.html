@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocabulary Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #f0effe;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 720px;
+  }
+
+  .header-band {
+    background: #534AB7;
+    border-radius: 20px;
+    padding: 1.4rem 1.75rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header-title { font-size: 22px; font-weight: 800; color: #EEEDFE; letter-spacing: 0.01em; }
+  .header-sub { font-size: 14px; font-weight: 600; color: #AFA9EC; margin-top: 3px; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    background: #3C3489;
+    border-radius: 99px;
+    padding: 7px 18px;
+    font-size: 14px;
+    color: #CECBF6;
+    font-weight: 700;
+  }
+  .pill span { color: #EEEDFE; }
+
+  .progress-wrap { margin-bottom: 1.25rem; }
+  .prog-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: #7F77DD;
+    margin-bottom: 6px;
+  }
+  .prog-track { height: 10px; background: #CECBF6; border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; background: #534AB7; border-radius: 99px; transition: width 0.5s ease; }
+
+  .streak-ribbon {
+    background: #FAEEDA;
+    border: 2px solid #EF9F27;
+    border-radius: 99px;
+    padding: 7px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #633806;
+    display: none;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+
+  .q-card {
+    border-radius: 18px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1rem;
+    border: 2.5px solid #AFA9EC;
+    background: #EEEDFE;
+  }
+  .q-tag {
+    display: inline-block;
+    background: #534AB7;
+    color: #EEEDFE;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 99px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .q-sentence {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.8;
+    color: #26215C;
+  }
+  .q-sentence b {
+    color: #3C3489;
+    font-weight: 800;
+    background: #CECBF6;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .opts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+  .opt {
+    border-radius: 14px;
+    border: 2.5px solid #D3D1C7;
+    background: #ffffff;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'Nunito', sans-serif;
+    color: #2C2C2A;
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.5;
+    transition: border-color 0.15s, background 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .opt:hover:not(:disabled) {
+    border-color: #7F77DD;
+    background: #EEEDFE;
+    color: #26215C;
+  }
+  .opt.correct { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+  .opt.wrong { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+  .opt:disabled { cursor: default; }
+
+  .opt-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #F1EFE8;
+    color: #5F5E5A;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .opt.correct .opt-letter { background: #3B6D11; color: #EAF3DE; }
+  .opt.wrong .opt-letter { background: #A32D2D; color: #FCEBEB; }
+
+  .fb-box {
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    display: none;
+  }
+  .fb-box.correct { background: #EAF3DE; color: #27500A; border: 2px solid #3B6D11; }
+  .fb-box.wrong { background: #FCEBEB; color: #791F1F; border: 2px solid #A32D2D; }
+
+  .next-btn {
+    width: 100%;
+    padding: 15px;
+    font-size: 17px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    border-radius: 14px;
+    background: #534AB7;
+    border: none;
+    color: #EEEDFE;
+    cursor: pointer;
+    display: none;
+    letter-spacing: 0.01em;
+    transition: background 0.15s;
+  }
+  .next-btn:hover { background: #3C3489; }
+
+  .end-card {
+    background: #ffffff;
+    border: 2px solid #CECBF6;
+    border-radius: 24px;
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .end-badge { font-size: 60px; margin-bottom: 1rem; display: block; }
+  .end-title { font-size: 28px; font-weight: 800; color: #26215C; margin-bottom: 0.5rem; }
+  .end-score-ring {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: #EEEDFE;
+    border: 5px solid #534AB7;
+    font-size: 30px;
+    font-weight: 800;
+    color: #3C3489;
+    margin: 1rem auto 0.5rem;
+  }
+  .end-pct { font-size: 15px; font-weight: 700; color: #7F77DD; margin-bottom: 0.75rem; }
+  .end-msg {
+    font-size: 16px;
+    font-weight: 600;
+    color: #5F5E5A;
+    margin-bottom: 1.75rem;
+    line-height: 1.7;
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .medals-row { display: flex; justify-content: center; gap: 10px; margin-bottom: 1.75rem; flex-wrap: wrap; }
+  .medal-chip {
+    background: #F1EFE8;
+    border: 1.5px solid #D3D1C7;
+    border-radius: 99px;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #5F5E5A;
+  }
+  .restart-btn {
+    padding: 14px 40px;
+    font-size: 17px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    border-radius: 14px;
+    background: #534AB7;
+    border: none;
+    color: #EEEDFE;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .restart-btn:hover { background: #3C3489; }
+
+  @media (max-width: 520px) {
+    .opts-grid { grid-template-columns: 1fr; }
+    .q-sentence { font-size: 16px; }
+    .header-title { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div id="game">
+    <div class="header-band">
+      <div>
+        <div class="header-title">Vocabulary Challenge</div>
+        <div class="header-sub">Read the sentence — what does the highlighted word mean?</div>
+      </div>
+      <div class="pills">
+        <div class="pill">Score <span id="score-display">0</span></div>
+        <div class="pill">Q <span id="q-num">1</span> / <span id="q-tot">40</span></div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="prog-labels"><span>Progress</span><span id="pct-label">0%</span></div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+
+    <div class="streak-ribbon" id="streak-ribbon">
+      🔥 On a roll! <span id="streak-num">0</span> correct in a row!
+    </div>
+
+    <div class="q-card">
+      <div class="q-tag">Find the meaning</div>
+      <div class="q-sentence" id="q-sentence">—</div>
+    </div>
+
+    <div class="opts-grid" id="opts-grid"></div>
+    <div class="fb-box" id="fb-box"></div>
+    <button class="next-btn" id="next-btn">Next question →</button>
+  </div>
+
+  <div id="end-screen" style="display:none">
+    <div class="end-card">
+      <span class="end-badge" id="end-badge">🎉</span>
+      <div class="end-title" id="end-title">Well done!</div>
+      <div class="end-score-ring" id="end-score">—</div>
+      <div class="end-pct" id="end-pct">—</div>
+      <div class="end-msg" id="end-msg">—</div>
+      <div class="medals-row" id="medals-row"></div>
+      <button class="restart-btn" onclick="startQuiz()">🔄 Play again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const LETTERS = ['A','B','C','D'];
+
+const allQ = [
+  {
+    sentence: 'Fatima looked at the <b>bank balance</b> to see how much money they had.',
+    correct: 'The amount of money in your bank account',
+    wrong: ['The money you owe to the bank','All your bills added together','The money you earn each week']
+  },
+  {
+    sentence: 'Ahmed\'s <b>wages</b> went into the bank account on Thursday.',
+    correct: 'Money you get for doing your job',
+    wrong: ['Money the government sends you','A bill you need to pay','Money you put away to save']
+  },
+  {
+    sentence: 'Ahmed gets <b>fortnightly pay</b>, so money comes in every two weeks.',
+    correct: 'Pay that comes every two weeks',
+    wrong: ['Pay that comes every month','Pay that comes every week','Pay that comes once a year']
+  },
+  {
+    sentence: 'Their pays were <b>direct deposited</b> — the money went straight into the bank.',
+    correct: 'Money sent straight into your bank account automatically',
+    wrong: ['Cash given to you by hand','A payment you make at the bank','Money sent to another country']
+  },
+  {
+    sentence: 'The rent goes out as a <b>direct debit</b>, so it pays itself automatically.',
+    correct: 'A payment that leaves your bank account on its own each time',
+    wrong: ['Money your boss puts in for you','A cheque you write and post','Money coming back into your account']
+  },
+  {
+    sentence: 'Fatima will pay the water bill through <b>BPay</b> using the banking app.',
+    correct: 'A way to pay bills using your bank app or website — used in Australia',
+    wrong: ['A type of credit card','A payment from the government','A shopping rewards card']
+  },
+  {
+    sentence: 'The internet bill is <b>quarterly</b>, so they pay it four times a year.',
+    correct: 'Every three months',
+    wrong: ['Every week','Every two weeks','Once a year']
+  },
+  {
+    sentence: 'The water bill is <b>due</b> on Friday, so they need to pay it soon.',
+    correct: 'Needs to be paid by a certain day',
+    wrong: ['Already paid','You can choose to pay it or not','Cancelled — no need to pay']
+  },
+  {
+    sentence: 'They spent $245.75 on <b>groceries</b> at the supermarket this week.',
+    correct: 'Food and everyday items from the supermarket',
+    wrong: ['Clothes and shoes','Power, gas and water bills','Restaurant meals']
+  },
+  {
+    sentence: 'There was a $65.00 <b>debit</b> on the account for the car rego.',
+    correct: 'Money taken OUT of your bank account',
+    wrong: ['Money put INTO your bank account','Extra money the bank adds','A fee the bank removes for you']
+  },
+  {
+    sentence: 'There was a $50.00 <b>credit</b> on the account from a refund.',
+    correct: 'Money put INTO your bank account',
+    wrong: ['Money taken OUT of your account','A monthly bank charge','A bill you still need to pay']
+  },
+  {
+    sentence: 'They got a $50.00 <b>refund</b> after they returned something they bought.',
+    correct: 'Money paid back to you',
+    wrong: ['Extra money added to your pay','A fine you must pay','A gift from the shop']
+  },
+  {
+    sentence: 'Ahmed did a quick <b>rough estimate</b> to check the total looked right.',
+    correct: 'A quick guess that is close but not exact',
+    wrong: ['The exact correct number','A completely wrong guess','A number rounded to the nearest thousand']
+  },
+  {
+    sentence: '"Can you <b>add it all up</b>?" Ahmed asked, as Fatima used the calculator.',
+    correct: 'Put all the numbers together to find the total',
+    wrong: ['Multiply all the numbers','Take away the smallest number','Split the total in half']
+  },
+  {
+    sentence: 'When Fatima finished, the total <b>came to</b> $2,216.50.',
+    correct: 'The final total was',
+    wrong: ['Was reduced to','Was only a guess of','Had extra added on top']
+  },
+  {
+    sentence: 'Checking accounts often helps you <b>spot anything dodgy</b> early.',
+    correct: 'Notice something that looks wrong or suspicious',
+    wrong: ['Find a good deal','See something you like','Find a new shop']
+  },
+  {
+    sentence: 'Checking the account each fortnight helps them <b>stay on top of</b> their money.',
+    correct: 'Keep control of something and manage it well',
+    wrong: ['Ignore it and fix it later','Pay someone else to manage it','Spend more than planned']
+  },
+  {
+    sentence: 'The rent goes out tomorrow automatically, so that is already <b>sorted</b>.',
+    correct: 'Already done and taken care of',
+    wrong: ['Still needs to be done','Cancelled by the bank','Late and not paid yet']
+  },
+  {
+    sentence: 'They plan to <b>top up their savings</b> with some of the money left over.',
+    correct: 'Add more money to what you have already saved',
+    wrong: ['Spend all of your savings','Use savings to pay a bill','Close the savings account']
+  },
+  {
+    sentence: 'There was a $65.00 charge last week for the <b>car rego</b>.',
+    correct: 'A fee you pay so your car is allowed on the road — short for car registration',
+    wrong: ['A fine for driving too fast','Monthly car insurance','A parking space fee']
+  },
+  {
+    sentence: '"<b>Good on ya</b>!" said Ahmed when Fatima had the app ready to go.',
+    correct: 'Well done — an informal Australian way to praise someone',
+    wrong: ['Hurry up please','That is a big problem','I do not agree with you']
+  },
+  {
+    sentence: '"<b>Righto</b>," said Ahmed, "let\'s start with the rent."',
+    correct: 'Okay or alright — a casual Australian expression',
+    wrong: ['That is wrong','Please say that again','I am not sure about that']
+  },
+  {
+    sentence: '"Hey Fatima, <b>are you free?</b>" Ahmed asked. "We need to look at the bills."',
+    correct: 'Do you have time right now? Are you available?',
+    wrong: ['Can I have something for no cost?','Are you feeling okay?','Have you finished eating?']
+  },
+  {
+    sentence: 'The money left over will <b>cover</b> transport and other things they need.',
+    correct: 'Be enough to pay for something',
+    wrong: ['Hide something','Borrow more money','Give money back to someone']
+  },
+  {
+    sentence: '"<b>Spot on!</b>" said Fatima when Ahmed\'s guess matched the real total.',
+    correct: 'Exactly right',
+    wrong: ['Close but not right','That is strange','Try again']
+  },
+  {
+    sentence: '"Can you use the calculator?" "Yep, <b>on it</b>," said Fatima.',
+    correct: 'I am doing it right now',
+    wrong: ['I forgot about that','I need help with it','I already did it yesterday']
+  },
+  {
+    sentence: 'Fatima\'s <b>phone plan</b> costs $35.00 a month.',
+    correct: 'An agreement with a phone company — you pay each month for calls and data',
+    wrong: ['A list of people you call','A promise to fix your phone','Insurance for your phone']
+  },
+  {
+    sentence: 'Fatima looked through their <b>transactions</b> to check for anything unusual.',
+    correct: 'Money going in or out of your bank account',
+    wrong: ['Bills that are overdue','Numbers on your bank card','Types of bank accounts']
+  },
+  {
+    sentence: 'They want to grow their <b>savings</b> by putting money aside each fortnight.',
+    correct: 'Money you keep and do not spend',
+    wrong: ['Money spent at the shops','A discount on a purchase','Money you borrowed from the bank']
+  },
+  {
+    sentence: 'The gas bill <b>came down</b> — it was less than last quarter.',
+    correct: 'Got smaller — decreased',
+    wrong: ['Arrived in the letterbox','Was added to the total','Was paid automatically']
+  },
+  {
+    sentence: 'Ahmed said they need to <b>go through</b> the bills together.',
+    correct: 'Look at and talk about something together',
+    wrong: ['Pay all the bills quickly','Throw the bills away','Ask someone else to check them']
+  },
+  {
+    sentence: 'The electricity bill <b>went up</b> because they used the heater more.',
+    correct: 'Got bigger — increased',
+    wrong: ['Was paid on time','Arrived in the letterbox','Was cancelled this quarter']
+  },
+  {
+    sentence: 'The money left over will also <b>cover</b> transport and other costs.',
+    correct: 'Be enough to pay for something',
+    wrong: ['Hide the cost','Borrow money for it','Return money from it']
+  },
+  {
+    sentence: '"Let\'s <b>punch it into the calculator</b>," said Fatima, as she opened the app.',
+    correct: 'Type the numbers into a calculator',
+    wrong: ['Hit the calculator hard','Delete all the numbers','Share the calculator with someone']
+  },
+  {
+    sentence: 'Ahmed said they should check their <b>banking app</b> every fortnight.',
+    correct: 'A phone app you use to look at and manage your bank account',
+    wrong: ['A phone app for shopping online','An app that pays your bills for you','An app that earns you money']
+  },
+  {
+    sentence: '"<b>That\'s not bad</b>," said Ahmed when he saw the account balance.',
+    correct: 'That is a good or acceptable amount',
+    wrong: ['That amount is too low','That amount is too high','That amount is wrong']
+  },
+  {
+    sentence: 'Ahmed said the money left over would also <b>leave a bit</b> for other things.',
+    correct: 'Have some money remaining for other needs',
+    wrong: ['Give some money away','Forget about the rest','Spend all the money quickly']
+  },
+  {
+    sentence: '"My wages <b>came through</b> yesterday," said Ahmed.',
+    correct: 'Arrived in the bank account',
+    wrong: ['Were sent to the wrong account','Were delayed by the bank','Did not arrive yet']
+  },
+  {
+    sentence: 'It helps them <b>catch any mistakes</b> early if they check regularly.',
+    correct: 'Find and fix errors before they become a big problem',
+    wrong: ['Make more mistakes than before','Ignore small errors','Wait for the bank to fix errors']
+  },
+  {
+    sentence: '"I\'ll <b>take care of</b> the BPay payments now," said Fatima.',
+    correct: 'Do or handle something yourself',
+    wrong: ['Ask someone else to do it','Forget about doing it','Pay extra for someone to do it']
+  }
+];
+
+let questions = [], current = 0, score = 0, streak = 0, answered = false;
+
+function shuffle(a){ return [...a].sort(()=>Math.random()-0.5); }
+
+function startQuiz(){
+  questions = shuffle(allQ);
+  current = 0; score = 0; streak = 0;
+  document.getElementById('end-screen').style.display='none';
+  document.getElementById('game').style.display='block';
+  document.getElementById('q-tot').textContent = questions.length;
+  loadQ();
+}
+
+function loadQ(){
+  answered = false;
+  const q = questions[current];
+  document.getElementById('q-sentence').innerHTML = q.sentence;
+  document.getElementById('q-num').textContent = current + 1;
+  document.getElementById('score-display').textContent = score;
+  const pct = Math.round((current / questions.length) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('pct-label').textContent = pct + '%';
+  const sr = document.getElementById('streak-ribbon');
+  if(streak >= 2){ sr.style.display = 'block'; document.getElementById('streak-num').textContent = streak; }
+  else { sr.style.display = 'none'; }
+  const opts = shuffle([q.correct, ...q.wrong]);
+  const grid = document.getElementById('opts-grid');
+  grid.innerHTML = '';
+  opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    const letter = document.createElement('span');
+    letter.className = 'opt-letter';
+    letter.textContent = LETTERS[i];
+    const text = document.createElement('span');
+    text.textContent = opt;
+    btn.appendChild(letter);
+    btn.appendChild(text);
+    btn.onclick = () => pick(btn, opt, q.correct);
+    grid.appendChild(btn);
+  });
+  document.getElementById('fb-box').style.display = 'none';
+  document.getElementById('fb-box').className = 'fb-box';
+  document.getElementById('next-btn').style.display = 'none';
+}
+
+function pick(btn, chosen, correct){
+  if(answered) return;
+  answered = true;
+  document.querySelectorAll('.opt').forEach(b => {
+    b.disabled = true;
+    const txt = b.querySelector('span:last-child').textContent;
+    if(txt === correct) b.classList.add('correct');
+  });
+  const fb = document.getElementById('fb-box');
+  if(chosen === correct){
+    score++; streak++;
+    btn.classList.add('correct');
+    fb.className = 'fb-box correct';
+    const msgs = ['✅ Great job! That is correct.','✅ Yes! Well done.','✅ Excellent! Keep going!','✅ Perfect answer!','✅ Correct! You got it!'];
+    fb.innerHTML = msgs[Math.floor(Math.random() * msgs.length)] + (streak >= 3 ? ' <strong>' + streak + ' in a row!</strong>' : '');
+  } else {
+    streak = 0;
+    btn.classList.add('wrong');
+    fb.className = 'fb-box wrong';
+    fb.innerHTML = '❌ Not quite. The answer is: <strong>' + correct + '</strong>';
+  }
+  fb.style.display = 'block';
+  document.getElementById('score-display').textContent = score;
+  const sr = document.getElementById('streak-ribbon');
+  if(streak >= 2){ sr.style.display = 'block'; document.getElementById('streak-num').textContent = streak; }
+  else { sr.style.display = 'none'; }
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+document.getElementById('next-btn').onclick = () => {
+  current++;
+  if(current >= questions.length) showEnd();
+  else loadQ();
+};
+
+function showEnd(){
+  document.getElementById('prog-fill').style.width = '100%';
+  document.getElementById('pct-label').textContent = '100%';
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('end-screen').style.display = 'block';
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('end-score').textContent = score + '/' + questions.length;
+  document.getElementById('end-pct').textContent = pct + '% correct';
+  let badge, title, msg;
+  if(pct === 100){ badge='🏆'; title='Perfect score!'; msg='Amazing! You got every single one right. You really know these words and phrases!'; }
+  else if(pct >= 80){ badge='🎉'; title='Excellent work!'; msg='You know most of these words very well. Look back at the ones you missed and try again!'; }
+  else if(pct >= 60){ badge='👍'; title='Good effort!'; msg='You are doing well. Read over the words you missed and give it another go!'; }
+  else if(pct >= 40){ badge='📚'; title='Keep practising!'; msg='These words can be tricky. Look at the word list again and try once more!'; }
+  else{ badge='💪'; title='Keep going!'; msg='Everyone learns at their own pace. Study the meanings and try again — you will improve!'; }
+  document.getElementById('end-badge').textContent = badge;
+  document.getElementById('end-title').textContent = title;
+  document.getElementById('end-msg').textContent = msg;
+  const medals = [];
+  if(pct === 100) medals.push('Perfect score 🏆');
+  if(pct >= 80) medals.push('Top performer ⭐');
+  medals.push(score + ' correct answers');
+  medals.push(questions.length + ' questions done');
+  document.getElementById('medals-row').innerHTML = medals.map(m => `<div class="medal-chip">${m}</div>`).join('');
+}
+
+startQuiz();
+</script>
+</body>
+</html>
